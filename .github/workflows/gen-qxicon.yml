@@ -21,7 +21,7 @@ jobs:
           import json, os
           from datetime import datetime
 
-          raw_prefix = "https://raw.githubusercontent.com/yangchong99/icon/main/qx/"
+          raw_prefix = "https://raw.githubusercontent.com/009Mini/icon/main/qx/"
           icons = []
 
           for fn in sorted(os.listdir("qx")):
@@ -34,7 +34,7 @@ jobs:
           ts = datetime.now().strftime("%Y%m%d%H%M")  # 年月日时分
           data = {
             "name": "Panda𝕏图标集",
-            "description": f"自用图标库@yangchong99, 日期{ts}",
+            "description": f"自用图标库@009Mini, 日期{ts}",
             "icons": icons
           }
 
