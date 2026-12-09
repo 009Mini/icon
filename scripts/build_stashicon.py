@@ -351,25 +351,10 @@ def build(refresh: bool) -> None:
 
     sync_mirror(records, refresh=refresh)
 
-    name_counts: Counter[tuple[str, str, str]] = Counter()
-    icons = []
-    for item in records:
-        name_key = (
-            item["category"],
-            item["clean_name"].casefold(),
-            item["source_label"],
-        )
-        name_counts[name_key] += 1
-        occurrence = name_counts[name_key]
-        source_label = item["source_label"]
-        if occurrence > 1:
-            source_label = f"{source_label} · {occurrence}"
-        icons.append(
-            {
-                "name": f"{item['category']} · {item['clean_name']}（{source_label}）",
-                "url": item["own_url"],
-            }
-        )
+    icons = [
+        {"name": item["clean_name"], "url": item["own_url"]}
+        for item in records
+    ]
 
     output = {
         "name": config["name"],
@@ -378,7 +363,7 @@ def build(refresh: bool) -> None:
     }
     write_json(ROOT / config["output"], output)
 
-    by_category = Counter(icon["name"].split(" · ", 1)[0] for icon in icons)
+    by_category = Counter(item["category"] for item in records)
     print(f"build: {len(icons)} icons, {duplicate_urls} exact-URL duplicates removed")
     print(
         "categories: "
