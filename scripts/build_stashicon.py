@@ -4,16 +4,19 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import os
 import re
 import sys
 import time
+import unicodedata
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlparse
+from urllib.parse import quote, unquote, urlparse, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 
@@ -35,6 +38,20 @@ CATEGORY_ORDER = [
     "应用",
     "其他",
 ]
+CATEGORY_DIRECTORIES = {
+    "策略": "strategy",
+    "地区": "region",
+    "流媒体": "streaming",
+    "机场": "airport",
+    "金融": "finance",
+    "游戏": "games",
+    "动漫": "anime",
+    "表情": "emoji",
+    "群组": "group",
+    "作者": "author",
+    "应用": "apps",
+    "其他": "other",
+}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png"}
 NAME_EXTENSION_RE = re.compile(r"\.(?:jpe?g|png)$", re.IGNORECASE)
 
@@ -51,6 +68,13 @@ def write_json(path: Path, data: dict) -> None:
         encoding="utf-8",
     )
     os.replace(tmp, path)
+
+
+def request_url(url: str) -> str:
+    parts = urlsplit(url)
+    path = quote(parts.path, safe="/%:@!$&'()*+,;=-._~")
+    query = quote(parts.query, safe="=&%:/?...@!$'()*+,;-._~")
+    return urlunsplit((parts.scheme, parts.netloc, path, query, parts.fragment))
 
 
 def validate_manifest(manifest: object, source_id: str) -> list[dict]:
@@ -81,7 +105,7 @@ def fetch_manifest(url: str) -> dict:
     for attempt in range(1, 4):
         try:
             request = Request(
-                url,
+                request_url(url),
                 headers={
                     "Accept": "application/json",
                     "User-Agent": "009Mini-icon-generator/1.0",
@@ -134,6 +158,7 @@ def local_icons(source: dict, raw_base: str) -> list[dict]:
             {
                 "name": path.stem,
                 "url": f"{raw_base.rstrip('/')}/{quote(relative, safe='/')}",
+                "relative_path": relative,
             }
         )
 
@@ -163,6 +188,107 @@ def category_for(source: dict, name: str, url: str, rules: list[dict]) -> str:
             return rule["category"]
 
     return source.get("default_category", "应用")
+
+
+def slugify(value: str) -> str:
+    normalized = unicodedata.normalize("NFKD", value)
+    ascii_value = normalized.encode("ascii", "ignore").decode("ascii")
+    ascii_value = re.sub(r"[^a-zA-Z0-9]+", "-", ascii_value).strip("-").lower()
+    return ascii_value[:48]
+
+
+def mirror_relative(item: dict) -> Path:
+    url_suffix = Path(unquote(urlparse(item["url"]).path)).suffix.lower()
+    if url_suffix not in IMAGE_EXTENSIONS:
+        raise ValueError(f"unsupported image extension: {item['url']}")
+    digest = hashlib.sha256(item["url"].encode("utf-8")).hexdigest()[:10]
+    source_slug = slugify(item["source_id"]) or "source"
+    name_slug = slugify(item["clean_name"]) or "icon"
+    filename = f"{source_slug}-{name_slug}-{digest}{url_suffix}"
+    return Path("stash") / CATEGORY_DIRECTORIES[item["category"]] / filename
+
+
+def download_asset(url: str, target: Path) -> str:
+    last_error: Exception | None = None
+    for attempt in range(1, 4):
+        try:
+            request = Request(
+                request_url(url),
+                headers={
+                    "Accept": "image/png,image/jpeg",
+                    "User-Agent": "009Mini-icon-generator/1.0",
+                },
+            )
+            with urlopen(request, timeout=45) as response:
+                if response.status != 200:
+                    raise ValueError(f"HTTP {response.status}")
+                content = response.read()
+
+            if not (
+                content.startswith(b"\x89PNG\r\n\x1a\n")
+                or content.startswith(b"\xff\xd8\xff")
+            ):
+                raise ValueError("response is not PNG or JPEG")
+            if target.exists() and target.read_bytes() == content:
+                return "unchanged"
+
+            existed = target.exists()
+            target.parent.mkdir(parents=True, exist_ok=True)
+            tmp = target.with_name(f"{target.name}.tmp")
+            tmp.write_bytes(content)
+            os.replace(tmp, target)
+            return "updated" if existed else "downloaded"
+        except (HTTPError, URLError, TimeoutError, OSError, ValueError) as error:
+            last_error = error
+            if attempt < 3:
+                time.sleep(attempt)
+    raise RuntimeError(str(last_error))
+
+
+def sync_mirror(records: list[dict], refresh: bool) -> None:
+    jobs = {}
+    for item in records:
+        if item["is_local"]:
+            continue
+        target = ROOT / item["mirror_path"]
+        if refresh or not target.exists():
+            jobs[target] = item["url"]
+
+    if not jobs:
+        print("mirror: all remote icons are present")
+        return
+
+    errors = []
+    warnings = []
+    results = Counter()
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        futures = {
+            pool.submit(download_asset, url, target): target
+            for target, url in jobs.items()
+        }
+        for completed, future in enumerate(as_completed(futures), start=1):
+            target = futures[future]
+            try:
+                results[future.result()] += 1
+            except Exception as error:
+                if target.exists():
+                    warnings.append(f"{target}: {error}")
+                else:
+                    errors.append(f"{target}: {error}")
+            if completed % 500 == 0:
+                print(f"mirror: checked {completed}/{len(jobs)}")
+
+    for warning in warnings:
+        print(f"mirror warning: {warning}", file=sys.stderr)
+    if errors:
+        preview = "\n".join(errors[:10])
+        raise RuntimeError(
+            f"mirror failed for {len(errors)} icons; first errors:\n{preview}"
+        )
+    print(
+        "mirror: "
+        + ", ".join(f"{key}={value}" for key, value in sorted(results.items()))
+    )
 
 
 def build(refresh: bool) -> None:
@@ -196,14 +322,22 @@ def build(refresh: bool) -> None:
 
             name = clean_name(icon["name"], url)
             category = category_for(source, name, url, config["name_categories"])
-            records.append(
-                {
-                    "category": category,
-                    "clean_name": name,
-                    "source_label": source["label"],
-                    "url": url,
-                }
-            )
+            record = {
+                "category": category,
+                "clean_name": name,
+                "source_id": source["id"],
+                "source_label": source["label"],
+                "url": url,
+                "is_local": source["type"] == "local",
+            }
+            if record["is_local"]:
+                record["mirror_path"] = Path(icon["relative_path"])
+                record["own_url"] = url
+            else:
+                record["mirror_path"] = mirror_relative(record)
+                relative = record["mirror_path"].as_posix()
+                record["own_url"] = f"{raw_base.rstrip('/')}/{quote(relative, safe='/')}"
+            records.append(record)
 
     category_rank = {category: index for index, category in enumerate(CATEGORY_ORDER)}
     records.sort(
@@ -214,6 +348,8 @@ def build(refresh: bool) -> None:
             item["url"],
         )
     )
+
+    sync_mirror(records, refresh=refresh)
 
     name_counts: Counter[tuple[str, str, str]] = Counter()
     icons = []
@@ -231,7 +367,7 @@ def build(refresh: bool) -> None:
         icons.append(
             {
                 "name": f"{item['category']} · {item['clean_name']}（{source_label}）",
-                "url": item["url"],
+                "url": item["own_url"],
             }
         )
 

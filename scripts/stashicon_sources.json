@@ -1,6 +1,6 @@
 {
   "name": "009Mini Stash 图标库",
-  "description": "整合 009Mini 内置图标与 6 个公开图标源；仅去重完全相同的图片链接。",
+  "description": "整合 009Mini 内置图标与 6 个公开图标源；实际图片由本仓库镜像托管，仅去重完全相同的图片链接。",
   "raw_base": "https://raw.githubusercontent.com/009Mini/icon/main/",
   "output": "stashicon.json",
   "sources": [
