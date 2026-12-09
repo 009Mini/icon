@@ -1,0 +1,44 @@
+name: Generate stashicon.json
+
+on:
+  schedule:
+    # 03:20 Asia/Shanghai
+    - cron: "20 19 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/build_stashicon.py"
+      - "scripts/stashicon_sources.json"
+      - ".github/workflows/gen-stashicon.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-stashicon
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build subscription
+        run: python scripts/build_stashicon.py --refresh
+
+      - name: Commit changes
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add stashicon.json data/stashicon-sources
+          if git diff --cached --quiet; then
+            echo "No icon changes"
+            exit 0
+          fi
+          git commit -m "chore: update stashicon.json"
+          git push

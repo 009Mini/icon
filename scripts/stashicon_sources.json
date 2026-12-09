@@ -1,0 +1,144 @@
+{
+  "name": "009Mini Stash 图标库",
+  "description": "整合 009Mini 内置图标与 6 个公开图标源；仅去重完全相同的图片链接。",
+  "raw_base": "https://raw.githubusercontent.com/009Mini/icon/main/",
+  "output": "stashicon.json",
+  "sources": [
+    {
+      "id": "009mini-apps",
+      "label": "009Mini",
+      "type": "local",
+      "directory": "apps",
+      "default_category": "应用"
+    },
+    {
+      "id": "009mini-old-icons",
+      "label": "009Mini旧图",
+      "type": "local",
+      "directory": "old_icons",
+      "default_category": "应用"
+    },
+    {
+      "id": "lige47",
+      "label": "离歌",
+      "type": "remote",
+      "manifest": "https://raw.githubusercontent.com/lige47/QuanX-icon-rule/main/ligeicon.json",
+      "cache": "data/stashicon-sources/lige47.json",
+      "default_category": "应用",
+      "path_categories": [
+        {
+          "contains": "/icon/01country/",
+          "category": "地区"
+        },
+        {
+          "contains": "/icon/06jichang/",
+          "category": "机场"
+        }
+      ]
+    },
+    {
+      "id": "levi",
+      "label": "Levi",
+      "type": "remote",
+      "manifest": "https://raw.githubusercontent.com/czy13724/LeviIcons/main/levi.icons.json",
+      "cache": "data/stashicon-sources/levi.json",
+      "default_category": "应用"
+    },
+    {
+      "id": "sliverkiss",
+      "label": "Sakura",
+      "type": "remote",
+      "manifest": "https://raw.githubusercontent.com/Sliverkiss/QuantumultX/main/sliverkiss.icons.json",
+      "cache": "data/stashicon-sources/sliverkiss.json",
+      "default_category": "应用"
+    },
+    {
+      "id": "qure",
+      "label": "Qure",
+      "type": "remote",
+      "manifest": "https://raw.githubusercontent.com/Koolson/Qure/master/Other/QureColor.json",
+      "cache": "data/stashicon-sources/qure.json",
+      "default_category": "应用"
+    },
+    {
+      "id": "script_x",
+      "label": "Script_X",
+      "type": "remote",
+      "manifest": "https://raw.githubusercontent.com/chxm1023/Script_X/main/icon/icons.json",
+      "cache": "data/stashicon-sources/script_x.json",
+      "default_category": "应用"
+    },
+    {
+      "id": "wool",
+      "label": "wool",
+      "type": "remote",
+      "manifest": "https://raw.githubusercontent.com/fmz200/wool_scripts/main/icons/icons-all.json",
+      "cache": "data/stashicon-sources/wool.json",
+      "default_category": "应用",
+      "path_categories": [
+        {
+          "contains": "/icons/flag/",
+          "category": "地区"
+        },
+        {
+          "contains": "/icons/airport/",
+          "category": "机场"
+        },
+        {
+          "contains": "/icons/bank/",
+          "category": "金融"
+        },
+        {
+          "contains": "/icons/lpl/",
+          "category": "游戏"
+        },
+        {
+          "contains": "/icons/pokemon/",
+          "category": "动漫"
+        },
+        {
+          "contains": "/icons/doraemon/",
+          "category": "动漫"
+        },
+        {
+          "contains": "/icons/shin-chan/",
+          "category": "动漫"
+        },
+        {
+          "contains": "/icons/menhera/",
+          "category": "表情"
+        },
+        {
+          "contains": "/icons/twoandz9/",
+          "category": "表情"
+        },
+        {
+          "contains": "/icons/author/",
+          "category": "作者"
+        },
+        {
+          "contains": "/icons/group/",
+          "category": "群组"
+        },
+        {
+          "contains": "/icons/emby/",
+          "category": "流媒体"
+        },
+        {
+          "contains": "/icons/others/",
+          "category": "其他"
+        }
+      ]
+    }
+  ],
+  "name_categories": [
+    {
+      "category": "策略",
+      "pattern": "^(?:direct|proxy|reject|static|available|round[ _-]?robin|ssid|ulb|global|domestic|domesticmedia|streaming(?:se|us|jp|hk|tw|kr|sg|uk)?|hkmtmedia|overseasmedia|final|auto|select|fallback|url[ _-]?test|load[ _-]?balance|adblock|ad[ _-]?block|advert|manual)$"
+    },
+    {
+      "category": "流媒体",
+      "pattern": "^(?:netflix|youtube|disney(?:\\+|plus)?|spotify|apple[ _-]?music|bilibili|b站|哔哩哔哩|hbo(?:[ _-]?max)?|prime[ _-]?video|hulu|twitch|emby|plex|jellyfin|iqiyi|爱奇艺|youku|优酷|tencent[ _-]?video|腾讯视频|migu|咪咕|tiktok|抖音|douyin)(?:$|[ ._(-])"
+    }
+  ]
+}
