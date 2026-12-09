@@ -9,9 +9,7 @@ https://raw.githubusercontent.com/009Mini/icon/main/qxicon.json
 ## 图标说明
 
 - Stash 图标整合了 `009Mini` 内置图标、旧图标，以及离歌、Levi、Sakura、Qure、Script_X、wool 六个图标源。
-- 所有实际图标均已镜像到本仓库，`stashicon.json` 只使用 `009Mini/icon` 自己的图片地址。
 - 仅去重完全相同的图片链接；同名但图案不同的图标都会保留。
-- 图标名称保留原名，不添加分类和来源后缀；不同来源的同名图标都会保留。
 - Stash 图标每天北京时间 03:20 自动更新，QX 图标保持原有格式与尺寸。
 
 ## 图标来源与致谢
