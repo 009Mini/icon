@@ -1392,6 +1392,38 @@
     {
       "name": "X.png",
       "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/X.png"
+    },
+    {
+      "name": "GitHub_1.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub_1.png"
+    },
+    {
+      "name": "GitHub_2.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/GitHub_2.png"
+    },
+    {
+      "name": "Google_Voice.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Voice.png"
+    },
+    {
+      "name": "Codex.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Codex.png"
+    },
+    {
+      "name": "Apple_Intelligence.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Apple_Intelligence.png"
+    },
+    {
+      "name": "Siri_AI.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Siri_AI.png"
+    },
+    {
+      "name": "Claude.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Claude.png"
+    },
+    {
+      "name": "Google_Antigravity.png",
+      "url": "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Antigravity.png"
     }
   ],
   "description": "Qure Color 是 Qure 项目下的彩色主题的图标集 @Koolson"
